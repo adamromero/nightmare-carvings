@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Pattern {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  description String
+  difficulty  String
+  price       Int
+  previewUrl  String
+  pdfUrl      String
+  tags        String[]
+  createdAt   DateTime    @default(now())
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  stripeSessionId String      @unique
+  email           String
+  total           Int
+  status          String      @default("pending")
+  createdAt       DateTime    @default(now())
+  items           OrderItem[]
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  patternId String
+  price     Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  pattern   Pattern @relation(fields: [patternId], references: [id])
+}
